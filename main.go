@@ -9,7 +9,7 @@ import (
 	_ "time/tzdata"
 )
 
-var version = "1.7.9"
+var version = "1.8.0"
 
 func main() {
 	mode := defaultMode

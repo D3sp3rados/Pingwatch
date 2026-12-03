@@ -364,17 +364,9 @@ func (m *Monitor) pushLoop() {
 			if !ok {
 				continue
 			}
-			// Paketverlust und Spitzen höchstens alle 10 Minuten pro Host und Gerät
-			if n.kind == "loss" || n.kind == "spike" {
-				k := d.Token + "|" + n.hostID + "|" + n.kind
-				pushThrottle.Lock()
-				last := pushThrottle.m[k]
-				if time.Since(last) < 10*time.Minute {
-					pushThrottle.Unlock()
-					continue
-				}
-				pushThrottle.m[k] = time.Now()
-				pushThrottle.Unlock()
+			// Paketverlust und Spitzen gedrosselt (je Host und je Gerät insgesamt, siehe lsthrottle.go)
+			if (n.kind == "loss" || n.kind == "spike") && !lsAllow("push:"+d.Token, n.hostID, n.kind, time.Now()) {
+				continue
 			}
 			var err error
 			if d.Kind == "web" {

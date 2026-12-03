@@ -142,18 +142,8 @@ func (m *Monitor) personalMails(n notice) {
 		if len(ok) == 0 {
 			continue
 		}
-		if p.MailSel != nil && (n.kind == "loss" || n.kind == "spike") { // höchstens alle 10 Minuten je Host und Benutzer
-			k := u.ID + "|" + n.hostID + "|" + n.kind
-			mailThrottle.Lock()
-			last := mailThrottle.m[k]
-			allow := time.Since(last) >= 10*time.Minute
-			if allow {
-				mailThrottle.m[k] = now
-			}
-			mailThrottle.Unlock()
-			if !allow {
-				continue
-			}
+		if p.MailSel != nil && (n.kind == "loss" || n.kind == "spike") && !lsAllow("mail:"+u.ID, n.hostID, n.kind, now) {
+			continue
 		}
 		addr := strings.TrimSpace(p.MailTo)
 		if addr == "" {

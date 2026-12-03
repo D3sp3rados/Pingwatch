@@ -197,15 +197,8 @@ func (m *Monitor) dispatchAlerts(n notice) {
 		if !ok {
 			continue
 		}
-		if n.kind == "loss" || n.kind == "spike" {
-			k := c.ID + "|" + n.hostID + "|" + n.kind
-			alertState.Lock()
-			if time.Since(alertState.throttle[k]) < 10*time.Minute {
-				alertState.Unlock()
-				continue
-			}
-			alertState.throttle[k] = at
-			alertState.Unlock()
+		if (n.kind == "loss" || n.kind == "spike") && !lsAllow("ch:"+c.ID, n.hostID, n.kind, at) {
+			continue
 		}
 		go func(c Channel) {
 			var err error

@@ -17,7 +17,7 @@ struct SettingsView: View {
             } header: {
                 Text("Benachrichtigungen")
             } footer: {
-                Text("Paketverlust und Spitzen höchstens alle 10 Minuten pro Host.")
+                Text("Paketverlust und Spitzen höchstens einmal pro Stunde je Host, insgesamt höchstens alle 15 Minuten.")
             }
 
             Section {
