@@ -181,6 +181,12 @@ func (m *Monitor) eventStarted(e *Event, h *Host) {
 	}
 	h.mu.Unlock()
 	m.evMu.Lock()
+	late := e.Late
+	m.evMu.Unlock()
+	if cause == "" && !maint && !late {
+		cause = m.crossCheck(e, h) // zweiter Messpunkt erreicht ihn? → Störung auf dem Weg
+	}
+	m.evMu.Lock()
 	e.Cause = cause
 	e.Notified = !maint && cause == "" && !e.Late
 	e.Decided = true
